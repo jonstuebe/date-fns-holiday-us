@@ -18,6 +18,7 @@ import {
   getMemorialDay,
   getGoodFriday,
   getBankHolidays,
+  getHolidays,
   getJuneteenth,
   isHoliday,
   isBankHoliday,
@@ -49,9 +50,22 @@ describe("isBankHoliday", () => {
 describe("isFederalHoliday", () => {
   it("returns true on a federal holiday", () => {
     expect(isFederalHoliday(getChristmasDay(2022))).toEqual(true);
+    expect(isFederalHoliday(new Date(2026, 1, 16))).toEqual(true);
+    expect(isFederalHoliday(new Date(2021, 5, 19))).toEqual(true);
   });
   it("returns false on a non federal holiday", () => {
     expect(isFederalHoliday(new Date(2020, 0, 15))).toEqual(false);
+    expect(isFederalHoliday(new Date(2019, 5, 19))).toEqual(false);
+    expect(isFederalHoliday(new Date(2020, 5, 19))).toEqual(false);
+  });
+});
+
+describe("getHolidays", () => {
+  it("marks presidentsDay federal and gates juneteenth federal status to 2021+", () => {
+    expect(getHolidays(2026).presidentsDay.federal).toEqual(true);
+    expect(getHolidays(2020).juneteenth.federal).toEqual(false);
+    expect(getHolidays(2021).juneteenth.federal).toEqual(true);
+    expect(getHolidays(2021).juneteenth.bankHoliday).toEqual(false);
   });
 });
 
@@ -78,6 +92,16 @@ describe("getObservedHolidays", () => {
         date: "12-31-2021",
       },
     });
+  });
+
+  it("omits juneteenth before 2021 and includes it starting in 2021", () => {
+    const observed2016 = getObservedHolidays(2016);
+    expect(observed2016.juneteenth).toBeUndefined();
+
+    const observed2021 = getObservedHolidays(2021);
+    expect(format(observed2021.juneteenth.date, dateFormat)).toEqual(
+      "06-18-2021"
+    );
   });
 });
 
@@ -109,7 +133,7 @@ describe("getBankHolidays", () => {
 });
 
 describe("getFederalHolidays", () => {
-  it("returns all bank holidays", () => {
+  it("returns all federal holidays", () => {
     const federalHolidays = getFederalHolidays(2022);
     expect(
       Object.keys(federalHolidays).reduce((acc, federalHoliday) => {
@@ -125,6 +149,7 @@ describe("getFederalHolidays", () => {
       columbusDay: { date: "10-10-2022" },
       juneteenth: { date: "06-19-2022" },
       independenceDay: { date: "07-04-2022" },
+      presidentsDay: { date: "02-21-2022" },
       laborDay: { date: "09-05-2022" },
       veteransDay: { date: "11-11-2022" },
       thanksgiving: { date: "11-24-2022" },
@@ -132,6 +157,24 @@ describe("getFederalHolidays", () => {
       newYearsDay: { date: "01-01-2022" },
       memorialDay: { date: "05-30-2022" },
     });
+  });
+
+  it("omits juneteenth before 2021 and includes it in 2021", () => {
+    const federal2020 = getFederalHolidays(2020);
+    expect(Object.keys(federal2020)).toHaveLength(10);
+    expect(federal2020.juneteenth).toBeUndefined();
+    expect(format(federal2020.presidentsDay.date, dateFormat)).toEqual(
+      "02-17-2020"
+    );
+
+    const federal2021 = getFederalHolidays(2021);
+    expect(Object.keys(federal2021)).toHaveLength(11);
+    expect(format(federal2021.juneteenth.date, dateFormat)).toEqual(
+      "06-19-2021"
+    );
+    expect(format(federal2021.presidentsDay.date, dateFormat)).toEqual(
+      "02-15-2021"
+    );
   });
 });
 

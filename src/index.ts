@@ -174,7 +174,7 @@ export function getHolidays(year: number): Holidays {
     juneteenth: {
       date: getJuneteenth(year),
       bankHoliday: year < 2022 ? false : true,
-      federal: true,
+      federal: year < 2021 ? false : true,
     },
     easter: {
       date: getEaster(year),
@@ -184,7 +184,7 @@ export function getHolidays(year: number): Holidays {
     presidentsDay: {
       date: getPresidentsDay(year),
       bankHoliday: true,
-      federal: false,
+      federal: true,
     },
     memorialDay: {
       date: getMemorialDay(year),
